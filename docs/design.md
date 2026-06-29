@@ -367,6 +367,17 @@ Ports requested via `vsock_ports` in `Sandbox.create()` are available for user-d
 - vsock: Standard virtio-vsock, `SOCK_STREAM` over `/dev/vsock`.
 - File sharing: same self-hosted 9P2000.L server on vsock port 1002 as on Windows; no AVF-specific file-share device is needed.
 
+The backend lives in `as-hostd/vm/avf` and is selected through build-tagged
+platform dispatch (`cmd/as-hostd/backend_darwin.go`), mirroring the Windows HCS
+wiring. The Go surface implements the full `vm.VM` contract and all
+platform-independent setup — boot-file resolution, the per-VM rootfs overlay
+(AVF has no native differencing disks, so the base image is copied), config
+assembly and lifecycle bookkeeping. The remaining work is the cgo bridge
+(`avf_bridge.m`) that drives `VZVirtualMachine`; it must be built and exercised
+on macOS with the `com.apple.security.virtualization` entitlement and is the
+only piece that cannot be compiled in a Linux CI environment. See
+`as-hostd/vm/avf/native.go` for the exact native operations required.
+
 The platform boundary is a Go interface:
 
 ```go
@@ -395,7 +406,8 @@ agent-sandbox/
 ├── as-hostd/                    # Go module: host-side daemon
 │   ├── cmd/as-hostd/            # main entry point
 │   ├── vm/                      # VMBackend interface + implementations
-│   │   └── hcs/                 # Windows HCS (macOS AVF: TODO)
+│   │   ├── hcs/                 # Windows HCS backend
+│   │   └── avf/                 # macOS Apple Virtualization.framework backend
 │   ├── netstack/                # gVisor netstack integration
 │   ├── fileshare/               # 9P server + per-conn attacher + aname routing
 │   ├── fileguard/               # per-env backup store (list/restore/status/clear)

@@ -18,4 +18,4 @@
 
 ## P3
 
-- [ ] **macOS AVF backend** — Implement `vm/avf` using Apple Virtualization.framework. Design doc is ready; no code written.
+- [ ] **macOS AVF backend** — Implement `vm/avf` using Apple Virtualization.framework. Backend package, build-tagged platform dispatch (`cmd/as-hostd/backend_{windows,darwin,other}.go`) and all platform-independent setup (boot-file resolution, per-VM rootfs overlay, config assembly, lifecycle bookkeeping) are in place; `as-hostd` now builds on Linux/macOS/Windows. Remaining: wire the cgo bridge to `VZVirtualMachine` (start/stop/destroy/vsock-listen) — see `as-hostd/vm/avf/native.go`. Must be built/tested on macOS with the virtualization entitlement.

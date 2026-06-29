@@ -19,7 +19,6 @@ import (
 	"github.com/anthropics/agent-sandbox/as-hostd/netstack"
 	"github.com/anthropics/agent-sandbox/as-hostd/rpc"
 	"github.com/anthropics/agent-sandbox/as-hostd/vm"
-	"github.com/anthropics/agent-sandbox/as-hostd/vm/hcs"
 )
 
 const (
@@ -99,10 +98,10 @@ func (d *daemon) detectBackend() {
 	if bootDir == "" {
 		bootDir = filepath.Join(filepath.Dir(os.Args[0]), "boot")
 	}
-	b := hcs.New(bootDir)
-	if b.Available() {
+	b := platformBackend(bootDir)
+	if b != nil && b.Available() {
 		d.backend = b
-		log.Printf("using HCS backend, boot dir: %s", bootDir)
+		log.Printf("using %s backend, boot dir: %s", platformBackendName, bootDir)
 		return
 	}
 	log.Println("no VM backend available")
